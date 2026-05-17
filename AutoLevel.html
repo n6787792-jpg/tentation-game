@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego Picante +18</title>
+    <style>
+        /* ==============================
+           VARIABLES Y CONFIGURACIÓN BASE
+           ============================== */
+        :root {
+            --bg-color: #0d000a;
+            --surface-color: #1a0014;
+            --primary-color: #a200ff; /* Púrpura */
+            --secondary-color: #ff0040; /* Rojo/Magenta */
+            --text-color: #fce8f5;
+            --text-muted: #a68b9d;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, var(--surface-color) 0%, var(--bg-color) 100%);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* ==============================
+           CONTENEDOR PRINCIPAL
+           ============================== */
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: rgba(20, 0, 15, 0.8);
+            border: 1px solid rgba(162, 0, 255, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(162, 0, 255, 0.15), inset 0 0 20px rgba(255, 0, 64, 0.05);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==============================
+           PANTALLA DE JUGADORES
+           ============================== */
+        .title {
+            color: var(--secondary-color);
+            text-shadow: 0 0 10px var(--secondary-color);
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 10px rgba(255, 0, 64, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 15px rgba(162, 0, 255, 0.4);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 0, 64, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 1.2rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            box-shadow: none;
+            margin-top: 15px;
+            color: var(--text-muted);
+        }
+
+        .players-list {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: var(--secondary-color);
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* ==============================
+           PANTALLA DE JUEGO
+           ============================== */
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .turn-text {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .current-player {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            text-shadow: 0 0 15px var(--primary-color);
+            margin: 10px 0;
+            word-wrap: break-word;
+        }
+
+        .challenge-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 0, 64, 0.3);
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .intensity-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Colores dinámicos para la intensidad */
+        .badge-suave { background: #00bfff; color: #fff; box-shadow: 0 0 10px #00bfff; }
+        .badge-caliente { background: #ff8c00; color: #fff; box-shadow: 0 0 10px #ff8c00; }
+        .badge-extremo { background: #ff0040; color: #fff; box-shadow: 0 0 10px #ff0040; }
+
+        .challenge-text {
+            font-size: 1.4rem;
+            line-height: 1.5;
+            color: white;
+        }
+
+        .target-player {
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA 1: GESTIÓN DE JUGADORES -->
+    <div id="setup-screen" class="container">
+        <h1 class="title">Deseo +18</h1>
+        <p class="subtitle">Añade al menos 2 jugadores para empezar</p>
+
+        <div class="input-group">
+            <input type="text" id="player-input" placeholder="Nombre del jugador..." autocomplete="off">
+            <button class="btn" onclick="addPlayer()">Añadir</button>
+        </div>
+
+        <ul id="players-list" class="players-list">
+            <!-- Los jugadores aparecerán aquí -->
+        </ul>
+
+        <button id="start-btn" class="btn btn-full" onclick="startGame()">Empezar Juego</button>
+    </div>
+
+    <!-- PANTALLA 2: TABLERO DE JUEGO -->
+    <div id="game-screen" class="container hidden">
+        <div class="game-header">
+            <p class="turn-text">Es el turno de...</p>
+            <h2 id="current-player-name" class="current-player">Nombre</h2>
+            <p class="turn-text">Tu reto es:</p>
+        </div>
+
+        <div class="challenge-card">
+            <div id="intensity-badge" class="intensity-badge badge-caliente">Caliente</div>
+            <p id="challenge-text" class="challenge-text">El texto del reto aparecerá aquí.</p>
+        </div>
+
+        <button class="btn btn-full" onclick="nextTurn()">Siguiente Reto 🔥</button>
+        <button class="btn btn-full btn-outline" onclick="endGame()">Salir al Menú</button>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         IMPORTAR BASE DE DATOS CENTRALIZADA DE RETOS
+    ══════════════════════════════════════════════════════════════ -->
+    <script src="retos.js"></script>
+
+    <!-- ==============================
+         LÓGICA JAVASCRIPT
+         ============================== -->
+    <script>
+        // ESTADO DE LA APLICACIÓN
+        let players = [];
+        let currentPlayerIndex = 0;
+
+        /* ======================================================================
+           BASE DE DATOS DE RETOS - AHORA IMPORTADA DESDE retos.js
+           Los retos se cargan desde el archivo externo retos.js
+        ====================================================================== */
+        const dbRetos = RETOS;  // Referencia a la base de datos centralizada
+
+        // ELEMENTOS DEL DOM
+        const inputPlayer = document.getElementById('player-input');
+        const listPlayers = document.getElementById('players-list');
+        const setupScreen = document.getElementById('setup-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const currentPlayerText = document.getElementById('current-player-name');
+        const challengeText = document.getElementById('challenge-text');
+        const intensityBadge = document.getElementById('intensity-badge');
+
+        // Permite añadir jugador con la tecla Enter
+        inputPlayer.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addPlayer();
+        });
+
+        // 1. GESTIÓN DE JUGADORES
+        function addPlayer() {
+            const name = inputPlayer.value.trim();
+            if (name.length > 0) {
+                // Verificar que el nombre no exista ya
+                if(!players.includes(name)) {
+                    players.push(name);
+                    inputPlayer.value = '';
+                    updatePlayersList();
+                } else {
+                    alert("Ese jugador ya está en la lista.");
+                }
+            }
+        }
+
+        function removePlayer(index) {
+            players.splice(index, 1);
+            updatePlayersList();
+        }
+
+        function updatePlayersList() {
+            listPlayers.innerHTML = '';
+            players.forEach((player, index) => {
+                const li = document.createElement('li');
+                li.className = 'player-item';
+                li.innerHTML = `
+                    <span>${player}</span>
+                    <button class="delete-btn" onclick="removePlayer(${index})">×</button>
+                `;
+                listPlayers.appendChild(li);
+            });
+        }
+
+        // 2. DINÁMICA DE JUEGO
+        function startGame() {
+            if (players.length < 2) {
+                alert("¡Se necesitan al menos 2 jugadores para la diversión!");
+                return;
+            }
+            
+            // Barajar los jugadores al inicio para que el orden sea sorpresa
+            players = players.sort(() => Math.random() - 0.5);
+            currentPlayerIndex = 0;
+
+            setupScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            // Cargar el primer reto
+            generateChallenge();
+        }
+
+        function nextTurn() {
+            // Pasa al siguiente jugador de forma secuencial
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            generateChallenge();
+        }
+
+        function endGame() {
+            if(confirm("¿Seguros que quieren apagar el fuego y volver al menú?")) {
+                gameScreen.classList.add('hidden');
+                setupScreen.classList.remove('hidden');
+            }
+        }
+
+        // 3. LÓGICA DE RETOS ALEATORIOS Y REEMPLAZO DE VARIABLES
+        function generateChallenge() {
+            const currentPlayer = players[currentPlayerIndex];
+            
+            // Seleccionar un reto aleatorio de la base de datos
+            const randomChallengeIndex = Math.floor(Math.random() * dbRetos.length);
+            const retoData = dbRetos[randomChallengeIndex];
+
+            // Elegir otro jugador al azar (que no sea el actual) para los retos que involucren a alguien más
+            let textReto = retoData.texto;
+            
+            if (textReto.includes('{otro}')) {
+                let otherPlayers = players.filter(p => p !== currentPlayer);
+                let randomOther = otherPlayers[Math.floor(Math.random() * otherPlayers.length)];
+                // Colocar el nombre del otro jugador destacado en código HTML
+                textReto = textReto.replace(/{otro}/g, `<span class="target-player">${randomOther}</span>`);
+            }
+
+            // Actualizar Interfaz
+            currentPlayerText.innerText = currentPlayer;
+            challengeText.innerHTML = textReto;
+            
+            // Actualizar estilo de la etiqueta de intensidad
+            intensityBadge.innerText = retoData.nivel;
+            intensityBadge.className = 'intensity-badge'; // Reset classes
+            
+            if (retoData.nivel === 'Suave') {
+                intensityBadge.classList.add('badge-suave');
+            } else if (retoData.nivel === 'Caliente') {
+                intensityBadge.classList.add('badge-caliente');
+            } else if (retoData.nivel === 'Extremo') {
+                intensityBadge.classList.add('badge-extremo');
+            }
+        }
+    </script>
+</body>
+</html>
